@@ -72,7 +72,7 @@ def validate_shadow(candidate: str, before: list) -> list:
     return rows
 
 
-def prepare(directory: Path) -> dict:
+def prepare(directory: Path, *, local_model: bool = False) -> dict:
     if directory.exists():
         raise FileExistsError(f"Choose a fresh review directory: {directory}")
     source = (FIXTURE / MODEL).read_text(encoding="utf-8")
@@ -90,9 +90,17 @@ def prepare(directory: Path) -> dict:
         raise ValueError(f"Could not trace the expected compiled expression: {lineage}")
 
     # The source already supplies integer minor units. Keep the output in that unit.
-    candidate = source.replace(BROKEN_EXPRESSION, "amount_minor", 1)
+    if local_model:
+        from aegis_agent.local_proposal import MODEL, suggest
+        replacement, response = suggest()
+        provider = MODEL
+    else:
+        replacement, response, provider = "amount_minor", None, "Fixture rule"
+    candidate = source.replace(BROKEN_EXPRESSION, replacement, 1)
     shadow = validate_shadow(candidate, before)
     proposal = {
+        "provider": provider,
+        "model_response": response,
         "proposal_id": proposal_digest(candidate),
         "model": MODEL.as_posix(),
         "lineage": lineage,
@@ -142,7 +150,9 @@ def review(directory: Path, decision: str, reviewer: str, proposal_id: str) -> d
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("prepare").add_argument("directory", type=Path)
+    prepare_cli = commands.add_parser("prepare")
+    prepare_cli.add_argument("directory", type=Path)
+    prepare_cli.add_argument("--local-model", action="store_true")
     commands.add_parser("status").add_argument("directory", type=Path)
     for decision in ("approve", "reject"):
         command = commands.add_parser(decision)
@@ -152,7 +162,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.command == "prepare":
-            receipt = prepare(args.directory)
+            receipt = prepare(args.directory, local_model=args.local_model)
         elif args.command == "status":
             journal = (args.directory / "review.sqlite").resolve().as_uri()
             with closing(sqlite3.connect(journal + "?mode=ro", uri=True)) as db:
