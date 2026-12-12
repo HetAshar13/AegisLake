@@ -48,3 +48,5 @@ AGENTS.md
 # Windows Local Hadoop Binaries
 tools/hadoop/
 runs/
+
+data/lakehouse/test_*/

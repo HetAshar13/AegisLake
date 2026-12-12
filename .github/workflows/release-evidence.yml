@@ -7,6 +7,11 @@ name: AegisLake Release Evidence
       - scripts/card_release_evidence.py
       - .github/workflows/release-evidence.yml
   workflow_dispatch:
+    inputs:
+      demo_only:
+        description: Capture the verified replay without running the scale benchmark
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [benchmark, demo]
+        mode: ${{ fromJSON(inputs.demo_only && '["demo"]' || '["benchmark","demo"]') }}
     runs-on: ${{ matrix.mode == 'demo' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
@@ -56,6 +61,6 @@ jobs:
             runs/evidence/benchmark.json
             runs/evidence/benchmark.md
             runs/evidence/aegislake-replay.mp4
-            runs/evidence/overview.png
+            runs/evidence/duplicate.png
             runs/evidence/break.png
             runs/evidence/correction.png

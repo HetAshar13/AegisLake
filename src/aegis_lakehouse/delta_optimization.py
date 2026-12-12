@@ -19,9 +19,6 @@ def enable_change_data_feed(spark: SparkSession, table_path: str) -> None:
         spark: Active SparkSession.
         table_path: Path to the target Delta Lake directory.
     """
-    # [YOUR TURN TO CODE]:
-    # Execute the SQL ALTER TABLE command:
-    # spark.sql(f"ALTER TABLE delta.`{table_path}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)")
     spark.sql(f"ALTER TABLE delta.`{table_path}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)")
 
 
@@ -45,13 +42,6 @@ def read_silver_change_feed(
     Returns:
         DataFrame: Changelog DataFrame containing mutated records and metadata.
     """
-    #  [YOUR TURN TO CODE]:
-    # return (
-    #     spark.read.format("delta")
-    #     .option("readChangeFeed", "true")
-    #     .option("startingVersion", starting_version)
-    #     .load(table_path)
-    # )
     return (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
@@ -78,8 +68,5 @@ def optimize_and_compact_table(
     Returns:
         DataFrame: Optimization execution metrics (numFilesAdded, numFilesRemoved, etc.).
     """
-    #  [YOUR TURN TO CODE]:
-    # delta_table = DeltaTable.forPath(spark, table_path)
-    # return delta_table.optimize().executeZOrderBy(zorder_col)
     delta_table = DeltaTable.forPath(spark, table_path)
     return delta_table.optimize().executeZOrderBy(zorder_col)

@@ -1,7 +1,7 @@
 """AegisLake Bronze Layer Ingestion Engine.
 
 Implements raw, immutable streaming ingestion into Delta Lake with audit metadata
-and checkpoint recovery, conforming to BCBS 239 / SOX financial compliance rules.
+and checkpoint recovery for synthetic payments.
 """
 
 from pyspark.sql import DataFrame, SparkSession
@@ -22,20 +22,6 @@ def get_card_authorization_bronze_schema() -> StructType:
     In production financial lakehouses, schema-on-read must be strictly defined
     to avoid silent type coercion or schema drift.
     """
-    # TODO [YOUR TURN TO CODE]:
-    # Return a StructType containing the following StructField fields (all nullable=True):
-    # 1. "event_id": StringType()
-    # 2. "authorization_id": StringType()
-    # 3. "idempotency_key": StringType()
-    # 4. "customer_id": StringType()
-    # 5. "merchant_id": StringType()
-    # 6. "payment_rail": StringType()
-    # 7. "amount_minor": LongType()
-    # 8. "currency": StringType()
-    # 9. "card_last4": StringType()
-    # 10. "status": StringType()
-    # 11. "authorized_at": StringType()
-    # 12. "merchant_mcc": StringType()
     return StructType(
         [
             StructField("event_id", StringType(), nullable=True),
@@ -80,25 +66,6 @@ def ingest_raw_events_to_bronze(
     Returns:
         StreamingQuery: Active or completed streaming query handle.
     """
-    # TODO [YOUR TURN TO CODE]:
-    # 1. Get the bronze schema using `schema = get_card_authorization_bronze_schema()`
-    # 2. Read the stream using:
-    #    `raw_stream = spark.readStream.schema(schema).json(source_dir)`
-    # 3. Add audit lineage metadata columns:
-    #    `bronze_df = (raw_stream
-    #         .withColumn("ingested_at", current_timestamp())
-    #         .withColumn("source_file", input_file_name()))`
-    # 4. Configure the writeStream:
-    #    `writer = (bronze_df.writeStream
-    #         .format("delta")
-    #         .outputMode("append")
-    #         .option("checkpointLocation", checkpoint_dir))`
-    # 5. If `available_now` is True, apply:
-    #    `writer = writer.trigger(availableNow=True)`
-    # 6. Start the query:
-    #    `query = writer.start(target_delta_dir)`
-    # 7. If `available_now` is True, call `query.awaitTermination()`
-    # 8. Return `query`
     schema = get_card_authorization_bronze_schema()
     raw_stream = spark.readStream.schema(schema).json(source_dir)
     bronze_df = raw_stream.withColumn("ingested_at", current_timestamp()).withColumn("source_file", input_file_name())
