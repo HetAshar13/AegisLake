@@ -19,5 +19,5 @@
 
 ## Benchmark and release
 
-- The [recorded benchmark](https://github.com/HetAshar13/AegisLake/actions/runs/44449326062) passed all nine measured trials. The largest batch had 100,000 synthetic reconciliation cases, 245,455 committed Bronze envelopes, and a 30.29-second median for the full build and correctness checks.
-- The README documents the supported payment model, quickstart, measurement boundary, and evidence. The [GitHub release](https://github.com/HetAshar13/AegisLake/releases/tag/v0.1.0) packages the recording and benchmark reports.
+- The [recorded benchmark](https://github.com/HetAshar13/AegisLake/actions/runs/44449326062/job/135309107892) passed all nine measured trials. The largest batch had 100,000 synthetic reconciliation cases, 245,455 committed Bronze envelopes, and a 30.29-second median for the full build and correctness checks.
+- The README documents the supported payment model, quickstart, measurement boundary, and evidence. The [GitHub release](https://github.com/HetAshar13/AegisLake/releases/tag/v0.1.0) contains the benchmark reports.

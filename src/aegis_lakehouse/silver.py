@@ -35,20 +35,6 @@ def parse_and_validate_authorizations(df: DataFrame) -> DataFrame:
     Returns:
         DataFrame: With added timestamp column 'authorized_at_ts' and boolean 'is_valid'.
     """
-    #  [YOUR TURN TO CODE]:
-    # 1. Cast 'authorized_at' string to timestamp:
-    #    with_ts = df.withColumn("authorized_at_ts", F.to_timestamp(F.col("authorized_at")))
-    #
-    # 2. Define the boolean condition for validity:
-    #    valid_condition = (
-    #        (F.col("amount_minor") > 0)
-    #        & (F.col("currency").isin(SUPPORTED_CURRENCIES))
-    #        & (F.col("status").isin(SUPPORTED_STATUSES))
-    #        & (F.col("authorized_at_ts").isNotNull())
-    #    )
-    #
-    # 3. Add the 'is_valid' boolean column:
-    #    return with_ts.withColumn("is_valid", valid_condition)
     with_ts = df.withColumn("authorized_at_ts", F.to_timestamp(F.col("authorized_at")))
 
     valid_condition = (
@@ -73,23 +59,6 @@ def route_clean_and_quarantine(validated_df: DataFrame) -> Tuple[DataFrame, Data
     - Appends 'quarantined_at' (current_timestamp()).
     - Appends 'quarantine_reason' (string description).
     """
-    #  [YOUR TURN TO CODE]:
-    # 1. Build clean_df:
-    #    clean_df = (
-    #        validated_df.filter(F.col("is_valid") == True)
-    #        .withColumn("authorized_at", F.col("authorized_at_ts"))
-    #        .drop("authorized_at_ts", "is_valid")
-    #    )
-    #
-    # 2. Build quarantine_df:
-    #    quarantine_df = (
-    #        validated_df.filter(F.col("is_valid") == False)
-    #        .withColumn("quarantined_at", F.current_timestamp())
-    #        .withColumn("quarantine_reason", F.lit("FAILED_FINANCIAL_INVARIANT"))
-    #        .drop("authorized_at_ts", "is_valid")
-    #    )
-    #
-    # 3. Return (clean_df, quarantine_df)
     clean_df = (
         validated_df.filter(F.col("is_valid") == True)
         .withColumn("authorized_at", F.col("authorized_at_ts"))
@@ -117,10 +86,4 @@ def apply_watermarked_deduplication(
     seen key forever, leading to unbounded memory growth and Out-Of-Memory (OOM) crashes.
     The watermark bounds state memory to the watermark threshold.
     """
-    #  [YOUR TURN TO CODE]:
-    # return (
-    #     clean_df
-    #     .withWatermark(watermark_col, watermark_delay)
-    #     .dropDuplicates(list(dedup_cols))
-    # )
     return clean_df.withWatermark(watermark_col, watermark_delay).dropDuplicates(list(dedup_cols))

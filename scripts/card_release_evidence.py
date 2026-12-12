@@ -134,8 +134,8 @@ def capture_demo(output, replay):
     from playwright.sync_api import sync_playwright
 
     caps = [
-        ("Payment reconciliation", "Track card authorizations, settlements and ledger postings in one case queue."),
-        ("Investigate the €0.10 break", "The authorization and settlement are €100.00. The source ledger posted €99.90."),
+        ("A ten-cent difference", "The ledger shows €99.90 for a €100.00 settlement."),
+        ("Replay the same payment", "Identical redelivery changes none of the 11 assessments."),
         ("Replay with a corrected ledger posting", "A new version of the posting supplies €100.00. The case now matches."),
         ("The original assessment remains available", "The corrected run changes one case. The earlier warehouse preserves the break."),
     ]
@@ -166,8 +166,14 @@ def capture_demo(output, replay):
                 page.get_by_text("Actionable breaks", exact=True).wait_for(timeout=30000)
                 if inspect:
                     status = "MATCHED" if corrected else "BREAK_LEDGER_AMOUNT_MISMATCH"
-                    page.get_by_role("heading", name=status, exact=True).wait_for()
-                    page.get_by_text("Ledger minus settlement (minor units)").scroll_into_view_if_needed()
+                    page.get_by_role("heading", name=status, exact=True, include_hidden=True).wait_for(state="attached")
+                    from playwright.sync_api import expect
+                    expect(page.locator(".audit .leg b").nth(2)).to_have_text("€100.00" if corrected else "€99.90")
+                    page.locator(".audit").get_by_text("All three amounts agree" if corrected else "Ledger amount differs").wait_for()
+                page.locator(".audit .leg").nth(4).wait_for()
+                page.locator('[data-testid="stDataFrame"] canvas').first.wait_for()
+                page.locator('[data-testid="stSkeleton"]').first.wait_for(state="hidden")
+                page.wait_for_function("document.fonts.status === 'loaded'")
                 page.screenshot(path=str(output / f"{name}.png"), animations="disabled")
                 page.close()
             finally:
@@ -176,15 +182,15 @@ def capture_demo(output, replay):
 
     with sync_playwright() as play:
         browser = play.chromium.launch()
-        screenshot(browser, "01_original", 8501, "overview")
+        screenshot(browser, "02_replay", 8501, "duplicate", inspect=True)
         screenshot(browser, "01_original", 8502, "break", inspect=True)
         screenshot(browser, "03_correction", 8503, "correction", inspect=True, corrected=True)
 
     font = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
     captions = output / "timeline.txt"
-    names = ("overview", "break", "correction", "break")
+    names = ("break", "duplicate", "correction", "break")
     frames = []
-    for index, ((title, caption), name, seconds) in enumerate(zip(caps, names, (17, 27, 27, 19), strict=True)):
+    for index, ((title, caption), name, seconds) in enumerate(zip(caps, names, (12, 12, 14, 12), strict=True)):
         canvas = Image.new("RGB", (1280, 960), "#111a2e")
         with Image.open(output / f"{name}.png") as source:
             canvas.paste(source.convert("RGB"), (0, 0))
@@ -197,7 +203,7 @@ def capture_demo(output, replay):
     captions.write_text("".join(frames) + "file 'scene-3.png'\n", encoding="utf-8")
     subprocess.run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0",
-        "-i", "timeline.txt", "-t", "90", "-r", "24", "-c:v", "libx264", "-pix_fmt",
+        "-i", "timeline.txt", "-t", "50", "-r", "24", "-c:v", "libx264", "-pix_fmt",
         "yuv420p", "-movflags", "+faststart", "aegislake-replay.mp4",
     ], cwd=output, check=True)
 

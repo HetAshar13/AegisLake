@@ -101,6 +101,6 @@ To reproduce the original delivery, identical redelivery, and ledger correction,
 
 Three measured batches per size on one GitHub-hosted Linux runner, after a warm-up. Each trial starts a new Python process and Spark JVM and uses warm dependency caches. The timer covers reading the fixture, Bronze and Silver Delta writes, the dbt Gold build and tests, and comparison with expected case outcomes. The raw envelope count includes redeliveries and quarantined inputs and was checked independently against the committed Delta snapshot. All nine trials passed the correctness checks.
 
-[Benchmark job and logs](https://github.com/HetAshar13/AegisLake/actions/runs/44449326062) · [Benchmark JSON and Markdown](https://github.com/HetAshar13/AegisLake/actions/runs/44449326062/artifacts/14494249023) · [Benchmark and recording runner](scripts/card_release_evidence.py)
+[Benchmark job and logs](https://github.com/HetAshar13/AegisLake/actions/runs/44449326062/job/135309107892) · [Benchmark JSON and Markdown](https://github.com/HetAshar13/AegisLake/releases/tag/v0.1.0) · [Benchmark and recording runner](scripts/card_release_evidence.py)
 
 The replay covers synthetic, single-capture gross settlements. The [payment contract](docs/card-reconciliation.md) explains the posting convention, timing and event versions. Broker and cloud integrations are experimental.

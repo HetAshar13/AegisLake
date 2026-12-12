@@ -52,46 +52,6 @@ def run_three_way_reconciliation(
         F.col("ledger_amount_minor").alias("ledger_amount"),
     )
 
-    #  [YOUR TURN TO CODE]:
-    # 1. Perform full outer join across the three rails on authorization_id:
-    #    joined_df = a.join(s, a["auth_id"] == s["settle_id"], "full").join(
-    #        l, F.coalesce(a["auth_id"], s["settle_id"]) == l["ledger_id"], "full"
-    #    )
-    #
-    # 2. Coalesce the primary authorization_id:
-    #    with_id = joined_df.withColumn(
-    #        "authorization_id", F.coalesce(F.col("auth_id"), F.col("settle_id"), F.col("ledger_id"))
-    #    )
-    #
-    # 3. Define the break classification logic using F.when() / F.otherwise():
-    #    status_col = (
-    #        F.when(F.col("auth_id").isNotNull() & F.col("settle_id").isNull(), "BREAK_UNMATCHED_AUTHORIZATION")
-    #        .when(F.col("auth_id").isNull() & F.col("settle_id").isNotNull(), "BREAK_UNMATCHED_SETTLEMENT")
-    #        .when(F.col("auth_currency") != F.col("settle_currency"), "BREAK_CURRENCY_MISMATCH")
-    #        .when(F.col("auth_amount") != F.col("settle_amount"), "BREAK_AMOUNT_MISMATCH")
-    #        .otherwise("MATCHED")
-    #    )
-    #
-    # 4. Add 'reconciliation_status', 'discrepancy_amount', and 'reconciled_at':
-    #    reconciled = (
-    #        with_id
-    #        .withColumn("reconciliation_status", status_col)
-    #        .withColumn(
-    #            "discrepancy_amount",
-    #            F.coalesce(F.col("settle_amount"), F.lit(0)) - F.coalesce(F.col("auth_amount"), F.lit(0))
-    #        )
-    #        .withColumn("reconciled_at", F.current_timestamp())
-    #        .select(
-    #            "authorization_id",
-    #            F.col("auth_amount").alias("auth_amount_minor"),
-    #            F.col("settle_amount").alias("settled_amount_minor"),
-    #            F.coalesce(F.col("auth_currency"), F.col("settle_currency")).alias("currency"),
-    #            "reconciliation_status",
-    #            "discrepancy_amount",
-    #            "reconciled_at",
-    #        )
-    #    )
-    #    return reconciled
     joined_df = a.join(s, a["auth_id"] == s["settle_id"], "full").join(
         l, F.coalesce(a["auth_id"], s["settle_id"]) == l["ledger_id"], "full"
     )
@@ -140,18 +100,6 @@ def upsert_reconciliation_breaks(
         breaks_df: Reconciled breaks DataFrame to upsert.
         target_table_path: Path to target Delta Lake table.
     """
-    #  [YOUR TURN TO CODE]:
-    # delta_table = DeltaTable.forPath(spark, target_table_path)
-    # (
-    #     delta_table.alias("target")
-    #     .merge(
-    #         breaks_df.alias("source"),
-    #         "target.authorization_id = source.authorization_id"
-    #     )
-    #     .whenMatchedUpdateAll()
-    #     .whenNotMatchedInsertAll()
-    #     .execute()
-    # )
     delta_table = DeltaTable.forPath(spark, target_table_path)
     (
         delta_table.alias("target")

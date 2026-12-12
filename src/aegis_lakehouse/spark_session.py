@@ -39,21 +39,6 @@ def create_aegis_spark_session(
     """
     target_warehouse = warehouse_dir or get_default_warehouse_dir()
 
-    # TODO [YOUR TURN TO CODE]:
-    # 1. Initialize `builder = SparkSession.builder.appName(app_name).master("local[*]")`
-    # 2. Add the driver memory configuration:
-    #    `.config("spark.driver.memory", driver_memory)`
-    # 3. Add the shuffle partitions configuration (str(shuffle_partitions)):
-    #    `.config("spark.sql.shuffle.partitions", str(shuffle_partitions))`
-    # 4. Add the Delta Lake extensions:
-    #    `.config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")`
-    # 5. Add the DeltaCatalog for the default spark_catalog:
-    #    `.config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")`
-    # 6. Add the warehouse directory:
-    #    `.config("spark.sql.warehouse.dir", target_warehouse)`
-    # 7. Wrap the builder using `configure_spark_with_delta_pip(builder).getOrCreate()`
-    # 8. Set log level to 'WARN' to reduce terminal noise: `spark.sparkContext.setLogLevel("WARN")`
-    # 9. Return the spark instance.
 
     builder = (
         SparkSession.builder.appName(app_name)

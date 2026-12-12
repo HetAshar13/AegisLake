@@ -1,4 +1,4 @@
-name: AegisLake Enterprise CI/CD Quality Gate
+name: AegisLake CI
 
 "on":
   push:
@@ -125,12 +125,19 @@ jobs:
           assert not app.exception, app.exception
           assert app.subheader[0].value == 'BREAK_LEDGER_AMOUNT_MISMATCH', app.subheader
           assert app.dataframe[1].value.iloc[2]['Amount (minor units)'] == 9990
+          app.selectbox[0].select('card_amount_difference').run()
+          assert any('−€2.50' in m.value and '€0.00' in m.value for m in app.markdown)
           PY
 
       - name: Verify checkpoint restart and late correction
         env:
           PYTHONPATH: src
         run: uv run python scripts/verify_card_replay.py --output runs/ci-replay
+
+      - name: Inspect the three replay stages
+        env:
+          AEGIS_REPLAY: runs/ci-replay
+        run: uv run python scripts/check_replay_ui.py
 
       - name: Retain dbt evidence
         if: always()
