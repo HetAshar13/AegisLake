@@ -8,6 +8,8 @@ demonstrates a human-reviewed repair for a broken dbt transformation.
 
 [Watch the 54-second replay (MP4)](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
 
+Follow the ten-cent discrepancy from the event details through a duplicate and a correction, then reopen the original assessment.
+
 ```mermaid
 flowchart TD
     A["Authorization, settlement and ledger events"] --> B["Bronze Delta: raw deliveries and replay checkpoint"]
