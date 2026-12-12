@@ -4,7 +4,9 @@ AegisLake is a local payment reconciliation lakehouse built with PySpark,
 Delta Lake, dbt and DuckDB. It replays corrections to source records and
 demonstrates a human-reviewed repair for a broken dbt transformation.
 
-[CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
+![The authorization and settlement both show €100.00. The ledger shows €99.90.](docs/images/original.png)
+
+[Watch the 54-second replay (MP4)](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
 
 ```mermaid
 flowchart TD
@@ -26,6 +28,15 @@ In the synthetic case `card_ledger_short`, both the authorization and settlement
 
 The replay selects eligible event versions in Python on the driver. Spark
 joins the three sources and compares amounts in integer minor units. The [replay verifier](scripts/verify_card_replay.py) restarts from a persistent file-stream checkpoint, checks that the duplicate changes nothing, and checks that the correction changes exactly one case. Each assessment has its own warehouse, so the original result remains inspectable.
+
+The correction moves the match rate from **2/10 to 3/10**. One pending case
+stays outside that denominator. The quarantined record is counted separately.
+The selector lets you compare the same case across all three deliveries.
+
+[Another payment](docs/images/settlement.png) shows why the app reports
+two differences. Settlement is €2.50 below authorization. The ledger agrees
+with settlement, so the second difference is zero. When a record is missing
+or currencies differ, the corresponding comparison is unavailable.
 
 ## The SQL calculation looks wrong
 
@@ -80,6 +91,14 @@ streamlit run src/aegis_ui/app.py
 In PowerShell, use `$env:PYTHONPATH = "src"` in place of `export`. In Streamlit, select `card_ledger_short` in the case queue or append `?case=card_ledger_short` to the Streamlit URL. The denominator tab shows which cases contributed to the match rate.
 
 To reproduce the original delivery, identical redelivery, and ledger correction, run `python scripts/verify_card_replay.py --output runs/card-replay`. The verifier checks that just one case changes and that the original assessments remain inspectable. Use a fresh output directory for each build. Set `AEGIS_WAREHOUSE` to a run’s `aegislake.duckdb` to open that run in Streamlit.
+
+For the delivery selector, point `AEGIS_REPLAY` at the directory containing all three stages and restart Streamlit. Leave `AEGIS_WAREHOUSE` unset because a single warehouse takes precedence. The selector only reads the results of completed builds.
+
+```bash
+# PowerShell equivalent for the first line: $env:AEGIS_REPLAY = "runs/card-replay"
+export AEGIS_REPLAY=runs/card-replay
+python -m streamlit run src/aegis_ui/app.py
+```
 
 ## What the pipeline verifies
 

@@ -165,8 +165,6 @@ def capture_demo(output, replay):
                 page.goto(f"{url}/?case={CASE}" if inspect else url, wait_until="domcontentloaded")
                 page.get_by_text("Actionable breaks", exact=True).wait_for(timeout=30000)
                 if inspect:
-                    status = "MATCHED" if corrected else "BREAK_LEDGER_AMOUNT_MISMATCH"
-                    page.get_by_role("heading", name=status, exact=True, include_hidden=True).wait_for(state="attached")
                     from playwright.sync_api import expect
                     expect(page.locator(".audit .leg b").nth(2)).to_have_text("€100.00" if corrected else "€99.90")
                     page.locator(".audit").get_by_text("All three amounts agree" if corrected else "Ledger amount differs").wait_for()
