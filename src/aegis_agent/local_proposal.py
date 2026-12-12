@@ -28,4 +28,3 @@ def suggest() -> tuple[str, str]:
         raise ValueError("Local model alias mismatch. Check the llama-server command.")
     text = payload["choices"][0]["message"]["content"]
     return projection(text), text
-

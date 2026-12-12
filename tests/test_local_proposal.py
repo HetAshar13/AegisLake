@@ -29,4 +29,3 @@ def test_wrong_column_stops_before_review(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Shadow build"):
         repair.prepare(tmp_path / "wrong", local_model=True)
     assert not (tmp_path / "wrong").exists()
-

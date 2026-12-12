@@ -13,13 +13,13 @@ st.markdown("""<style>
 .block-container{max-width:1120px;padding-top:4rem;padding-bottom:1.5rem}
 [data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"]{gap:0.65rem}
 [data-testid="stMain"] h1{font-size:30px;letter-spacing:-.04em;padding:0}
-.ticket{background:#123a3c;color:white;border-radius:12px;padding:18px 24px;display:flex;
+.ticket{margin:12px 0 16px;background:#123a3c;color:white;border-radius:12px;padding:18px 24px;display:flex;
 align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ticket strong{font-size:25px;display:block;font-variant-numeric:tabular-nums}
 .ticket span{color:#9fe0d3;font-size:14px;letter-spacing:.03em}
-.review{border-radius:10px;border:1px solid #c9dcd7;background:white;padding:14px 20px}
+.review{margin:5px 0 12px;border-radius:10px;border:1px solid #c9dcd7;background:white;padding:14px 20px}
 .review b{color:#17665b;font-size:14px;letter-spacing:.05em}
-.review pre{padding:10px 0;margin:0;font:16px/1.5 Consolas,monospace;white-space:pre-wrap}
+.review .sql{padding:10px 0;margin:0;font:16px/1.5 Consolas,monospace;white-space:pre-wrap}
 </style>""", unsafe_allow_html=True)
 st.caption("AEGISLAKE    /    SQL REVIEW    /    SYNTHETIC PAYMENTS")
 st.title("A €100 payment became €10,000")
@@ -57,12 +57,12 @@ try:
         provider = escape(ticket["provider"])
         replacement = escape(ticket["candidate"].split("currency,")[-1].split("from")[0].strip())
         st.markdown(f"""<div class="review"><b>{provider} &nbsp; / &nbsp; payment_amounts.sql</b>
-<pre style="color:#a04018">− {repair.BROKEN_EXPRESSION} as reported_minor</pre>
-<pre style="color:#006b52">+ {replacement}</pre></div>""", unsafe_allow_html=True)
+<div class="sql" style="color:#a04018">− {repair.BROKEN_EXPRESSION} as reported_minor</div>
+<div class="sql" style="color:#006b52">+ {replacement}</div></div>""", unsafe_allow_html=True)
         st.markdown("**Shadow build passed** &nbsp; · &nbsp; EUR corrected to €100.00 &nbsp; · &nbsp; JPY unchanged at ¥10,000")
         with st.expander("Inspect lineage and model response"):
-            st.json(ticket["lineage"])
-            st.code(ticket["model_response"] or "Fixture rule")
+            st.write("payment_input.amount_minor → payment_amounts.reported_minor")
+            st.code(ticket["model_response"] or "Fixture rule", language="sql")
         if ticket["status"] == "PENDING":
             st.write("**Waiting for review.** Approval rebuilds this example in isolation. The payment warehouse stays untouched.")
             with st.form("decision"):
@@ -86,4 +86,3 @@ try:
                 st.rerun()
 except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
     st.error(f"Review stopped. Check the local setup and retry. {str(error)[:250]}")
-

@@ -91,9 +91,9 @@ def prepare(directory: Path, *, local_model: bool = False) -> dict:
 
     # The source already supplies integer minor units. Keep the output in that unit.
     if local_model:
-        from aegis_agent.local_proposal import MODEL, suggest
+        from aegis_agent.local_proposal import MODEL as MODEL_NAME, suggest
         replacement, response = suggest()
-        provider = MODEL
+        provider = MODEL_NAME
     else:
         replacement, response, provider = "amount_minor", None, "Fixture rule"
     candidate = source.replace(BROKEN_EXPRESSION, replacement, 1)

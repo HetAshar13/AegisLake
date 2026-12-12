@@ -17,6 +17,24 @@ flowchart TD
     E -->|Reject| G["Save the decision and stop"]
 ```
 
+## Review in Streamlit
+
+This is a separate synthetic SQL incident. The dbt build completes, but its output fails a value check. It has no connection to a live payment outage. Install the pinned requirements with Python 3.12, set `PYTHONPATH` to `src` and launch from the repository root.
+
+```bash
+python -m streamlit run src/aegis_ui/repair.py --server.address 127.0.0.1
+```
+
+**Fixture rule** works without a model. For **Local LLM**, use [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) with the [Qwen2.5 Coder 0.5B Instruct Q4_K_M weights](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/tree/ebb2015119c907b064c512bf053e945850b5875f) and run this in another terminal. Adjust the model path to your copy.
+
+```bash
+llama-server -m qwen2.5-coder-0.5b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 18691 -t 3 -c 2048 -np 1 --alias Qwen2.5-Coder-0.5B-Instruct --no-webui
+```
+
+1. Select **Local LLM** and **Generate patch**. The app checks the known failure and traces the compiled expression. The [prompt](../src/aegis_agent/local_proposal.py) describes the known unit error and asks for one input column. This is a narrow repair task. The model does not diagnose arbitrary pipeline failures.
+2. Only a single allowed column, optionally preceded by SELECT, can enter the template. The app never submits raw generated SQL to dbt. Unexpected output stops the review. A wrong column must fail the shadow check. There is no silent fallback to the rule.
+3. Inspect the diff and response. Supply a demo reviewer name. **Reject** ends the run without applying anything. **Approve and rebuild** verifies a fresh isolated copy and saves a local receipt under `runs/reviews`. The name is a demo label with no authentication. No production table or repository file is patched.
+
 ## Run the demo
 
 From the repository root, use Python 3.12 and install the pinned [dependencies](../requirements.txt). This demo runs with the bundled dbt project and DuckDB. The proposal comes from a deterministic rule for this fixture.

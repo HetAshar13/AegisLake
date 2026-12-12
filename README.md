@@ -10,7 +10,7 @@ The full €100 settled, but the ledger recorded €99.90. Follow the ten-cent g
 
 https://github.com/user-attachments/assets/966c302f-efd1-46be-b158-bdee4cf40031
 
-[Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the original](docs/images/original.png) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
+[Reproduce this replay](#reproduce-the-54-second-replay) · [SQL patch review](#the-sql-calculation-looks-wrong) · [Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the original](docs/images/original.png) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
 
 ```mermaid
 flowchart TD
@@ -42,9 +42,54 @@ two differences. Settlement is €2.50 below authorization. The ledger agrees
 with settlement, so the second difference is zero. When a record is missing
 or currencies differ, the corresponding comparison is unavailable.
 
+## Reproduce the 54-second replay
+
+Start at the repository root with Python 3.12, Java 17 and a fresh virtual environment. The first run downloads Spark and DuckDB Delta dependencies. Use a new output directory for each replay. The verifier refuses to overwrite an existing one.
+
+```bash
+python -m pip install -r requirements.txt
+export PYTHONPATH=src SPARK_LOCAL_IP=127.0.0.1 AEGIS_REPLAY=runs/card-replay
+unset AEGIS_WAREHOUSE
+python scripts/verify_card_replay.py --output "$AEGIS_REPLAY" && python -m streamlit run src/aegis_ui/app.py
+```
+
+<details>
+<summary>Windows PowerShell</summary>
+
+Use a working local Spark installation with the Hadoop utilities required on your Windows system.
+
+```powershell
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = "src"
+$env:SPARK_LOCAL_IP = "127.0.0.1"
+$env:PYSPARK_PYTHON = (Get-Command python).Source
+$env:AEGIS_REPLAY = "runs/card-replay"
+Remove-Item Env:AEGIS_WAREHOUSE -ErrorAction SilentlyContinue
+python scripts/verify_card_replay.py --output $env:AEGIS_REPLAY
+if ($LASTEXITCODE -eq 0) { python -m streamlit run src/aegis_ui/app.py }
+```
+
+</details>
+
+Select `card_ledger_short`. Switch from **Original** to **Duplicate** to **Correction**. Expect €99.90, €99.90 and €100.00. Return to Original to inspect the first posting. The selector reads three completed builds.
+
+<details>
+<summary>Faster alternative · build just the original delivery</summary>
+
+After installation, run these commands in a fresh shell. A single warehouse takes precedence over the replay selector.
+
+```bash
+export PYTHONPATH=src SPARK_LOCAL_IP=127.0.0.1
+python scripts/run_card_demo.py --output runs/card-demo --expected fixtures/card_demo_expected.json
+export AEGIS_WAREHOUSE=runs/card-demo/aegislake.duckdb
+python -m streamlit run src/aegis_ui/app.py
+```
+
+</details>
+
 ## The SQL calculation looks wrong
 
-In the [runnable repair demo](docs/sql-repair.md), a dbt model multiplies an amount that is already in cents by 100. A €100 payment becomes €10,000. SQLglot traces the bad calculation through the compiled model. A shadow build checks the proposed change against two synthetic rows. Approval rebuilds the demo model and stores the decision and verified result in a local SQLite receipt. Rejection closes the review. The proposal comes from a deterministic rule for this fixture.
+In the [runnable repair demo](docs/sql-repair.md), a dbt model multiplies an amount that is already in cents by 100. A €100 payment becomes €10,000. SQLglot traces the bad calculation through the compiled model. A shadow build checks the proposed change against two synthetic rows. Approval rebuilds the demo model and stores the decision and verified result in a local SQLite receipt. Rejection closes the review. The default CLI uses a fixture rule. In the [review app](docs/sql-repair.md), a local language model can instead propose the replacement column. The app checks it against both rows before enabling a decision.
 
 With the dependencies installed, run this from the repository root. Choose a
 fresh review directory each time.
@@ -77,32 +122,9 @@ Receipt excerpt. Amounts are in minor units.
 
 ### Incident graph prototype
 
-The incident prototype investigates a scaling expression in a sample SQL query. SQLglot parses the query and traces the output column `discrepancy_amount_scaled` through `raw_amount * 100` to `stg_silver_authorizations.raw_amount`. The graph passes the example table, column, expression and break payload to a patch generator. Gemini and Hugging Face are optional. The offline fallback supplies a placeholder proposal.
+This separate graph does not run a shadow build. It reports `NOT_RUN`. The incident prototype investigates a scaling expression in a sample SQL query. SQLglot parses the query and traces the output column `discrepancy_amount_scaled` through `raw_amount * 100` to `stg_silver_authorizations.raw_amount`. The graph passes the example table, column, expression and break payload to a patch generator. Gemini and Hugging Face are optional. The offline fallback supplies a placeholder proposal.
 
 LangGraph pauses at the review step. Approval records the reviewer and a signoff ID in the graph’s in-memory state. Rejection ends the workflow. The [architecture notes](ARCHITECTURE.md#sql-incident-prototype) explain the prototype and its scope. The [graph tests](tests/test_agents.py) exercise both decisions.
-
-## Run it locally
-
-Use Python 3.12 and Java 17. Install the pinned dependencies from the repository root. The first build downloads Spark and DuckDB Delta dependencies.
-
-```bash
-python -m pip install -r requirements.txt
-export PYTHONPATH=src
-python scripts/run_card_demo.py --output runs/card-demo --expected fixtures/card_demo_expected.json
-streamlit run src/aegis_ui/app.py
-```
-
-In PowerShell, use `$env:PYTHONPATH = "src"` in place of `export`. In Streamlit, select `card_ledger_short` in the case queue or append `?case=card_ledger_short` to the Streamlit URL. The denominator tab shows which cases contributed to the match rate.
-
-To reproduce the original delivery, identical redelivery, and ledger correction, run `python scripts/verify_card_replay.py --output runs/card-replay`. The verifier checks that just one case changes and that the original assessments remain inspectable. Use a fresh output directory for each build. Set `AEGIS_WAREHOUSE` to a run’s `aegislake.duckdb` to open that run in Streamlit.
-
-For the delivery selector, point `AEGIS_REPLAY` at the directory containing all three stages and restart Streamlit. Leave `AEGIS_WAREHOUSE` unset because a single warehouse takes precedence. The selector only reads the results of completed builds.
-
-```bash
-# PowerShell equivalent for the first line: $env:AEGIS_REPLAY = "runs/card-replay"
-export AEGIS_REPLAY=runs/card-replay
-python -m streamlit run src/aegis_ui/app.py
-```
 
 ## What the pipeline verifies
 
