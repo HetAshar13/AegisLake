@@ -4,11 +4,13 @@ AegisLake is a local payment reconciliation lakehouse built with PySpark,
 Delta Lake, dbt and DuckDB. It replays corrections to source records and
 demonstrates a human-reviewed repair for a broken dbt transformation.
 
-![The authorization and settlement both show €100.00. The ledger shows €99.90.](docs/images/original.png)
+**Why was a €100 payment flagged? · 54 seconds**
 
-[Watch the 54-second replay (MP4)](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
+The full €100 settled, but the ledger recorded €99.90. Follow the ten-cent gap through a duplicate and a correction, then reopen the original assessment.
 
-Follow the ten-cent discrepancy from the event details through a duplicate and a correction, then reopen the original assessment.
+https://github.com/user-attachments/assets/966c302f-efd1-46be-b158-bdee4cf40031
+
+[Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the original](docs/images/original.png) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
 
 ```mermaid
 flowchart TD
