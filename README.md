@@ -4,13 +4,13 @@ AegisLake is a local payment reconciliation lakehouse built with PySpark,
 Delta Lake, dbt and DuckDB. It replays corrections to source records and
 demonstrates a human-reviewed repair for a broken dbt transformation.
 
-**Why was a €100 payment flagged? · 54 seconds**
+**Why was a €100 payment flagged? · 54 seconds**　·　[Watch the local LLM patch review · 36 seconds](#user-content-the-sql-calculation-looks-wrong)
 
 The full €100 settled, but the ledger recorded €99.90. Follow the ten-cent gap through a duplicate and a correction, then reopen the original assessment.
 
 https://github.com/user-attachments/assets/966c302f-efd1-46be-b158-bdee4cf40031
 
-[Reproduce this replay](#reproduce-the-54-second-replay) · [SQL patch review](#the-sql-calculation-looks-wrong) · [Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the original](docs/images/original.png) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
+[Reproduce this replay](#user-content-reproduce-the-54-second-replay) · [Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/aegislake.mp4) · [Inspect the original](docs/images/original.png) · [Inspect the correction](docs/images/correction.png) · [CI checks](https://github.com/HetAshar13/AegisLake/actions/workflows/ci.yml) · [Architecture](ARCHITECTURE.md) · [Payment contract](docs/card-reconciliation.md) · [Run the SQL repair](docs/sql-repair.md) · [Execution checkpoints](EXECUTION_STATE.md)
 
 ```mermaid
 flowchart TD
@@ -90,6 +90,14 @@ python -m streamlit run src/aegis_ui/app.py
 ## The SQL calculation looks wrong
 
 In the [runnable repair demo](docs/sql-repair.md), a dbt model multiplies an amount that is already in cents by 100. A €100 payment becomes €10,000. SQLglot traces the bad calculation through the compiled model. A shadow build checks the proposed change against two synthetic rows. Approval rebuilds the demo model and stores the decision and verified result in a local SQLite receipt. Rejection closes the review. The default CLI uses a fixture rule. In the [review app](docs/sql-repair.md), a local language model can instead propose the replacement column. The app checks it against both rows before enabling a decision.
+
+**Watch the local model propose a patch · 36 seconds**
+
+https://github.com/user-attachments/assets/d2179d81-af38-430c-bd2f-644fab1b427a
+
+[Download MP4](https://raw.githubusercontent.com/HetAshar13/AegisLake/main/docs/images/AegisLake-SQL-review.mp4) · [Launch the Streamlit review](docs/sql-repair.md#review-in-streamlit)
+
+The clip shows a scripted reviewer approving a local demonstration. Build waits are shortened. The amount check fails after a successful SQL build. The model suggests one column for a known unit error, and dbt verifies both currencies before and after the decision.
 
 With the dependencies installed, run this from the repository root. Choose a
 fresh review directory each time.
