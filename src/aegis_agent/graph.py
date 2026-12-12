@@ -91,7 +91,7 @@ def lineage_node(state: IncidentState) -> Dict[str, Any]:
 
 
 def remediation_node(state: IncidentState) -> Dict[str, Any]:
-    """Generates SQL patch and rationale via Qwen 2.5 Coder (Hugging Face) with dry-run validation."""
+    """Propose a patch for discussion. This prototype does not run dbt."""
     payload = state.get("break_payload", {})
     table = state.get("root_cause_table", "stg_silver_authorizations")
     column = state.get("root_cause_column", "auth_amount_minor")
@@ -104,8 +104,8 @@ def remediation_node(state: IncidentState) -> Dict[str, Any]:
     return {
         "proposed_patch": llm_res["proposed_patch"],
         "patch_rationale": llm_res["patch_rationale"],
-        "dry_run_success": True,
-        "patch_validation_results": {"syntax_valid": True, "shadow_run": "PASSED", "provider": llm_res["provider"]},
+        "dry_run_success": False,
+        "patch_validation_results": {"syntax_valid": None, "shadow_run": "NOT_RUN", "provider": llm_res["provider"]},
         "audit_trail": [
             {
                 "node": "remediation_node",

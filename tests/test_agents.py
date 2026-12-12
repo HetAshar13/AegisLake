@@ -248,7 +248,8 @@ def test_graph_execution_hitl_interrupt_and_approval():
     assert snapshot.next == ("human_review_node",)
     assert snapshot.values["severity"] == "CRITICAL"
     assert snapshot.values["quarantine_status"] is True
-    assert snapshot.values["dry_run_success"] is True
+    assert snapshot.values["dry_run_success"] is False
+    assert snapshot.values["patch_validation_results"]["shadow_run"] == "NOT_RUN"
 
     # Step 2: Resume execution with human approval
     resume_cmd = Command(resume={"status": "APPROVED", "reviewer_id": "lead_auditor_het"})
