@@ -1,8 +1,9 @@
 """Verify the Streamlit case view against the three actual replay warehouses."""
 
+from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
-app = AppTest.from_file("src/aegis_ui/app.py", default_timeout=45).run()
+app = AppTest.from_file(Path(__file__).resolve().parents[1] / "src/aegis_ui/app.py", default_timeout=45).run()
 assert not app.exception, app.exception
 assert app.selectbox[0].value == "card_ledger_short"
 for stage, amount, rate, count in [
